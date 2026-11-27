@@ -1,0 +1,68 @@
+{
+  "stages": [
+    {
+      "canary_weight_percent": 1,
+      "metrics": {
+        "requests": 300,
+        "successes": 300,
+        "failures": 0,
+        "error_rate_percent": 0.0,
+        "average_latency_ms": 1.58,
+        "p95_latency_ms": 1.87,
+        "versions": {
+          "stable-v1": 297,
+          "canary-v2": 3
+        }
+      }
+    },
+    {
+      "canary_weight_percent": 5,
+      "metrics": {
+        "requests": 300,
+        "successes": 296,
+        "failures": 4,
+        "error_rate_percent": 1.33,
+        "average_latency_ms": 1.5,
+        "p95_latency_ms": 1.83,
+        "versions": {
+          "stable-v1": 286,
+          "canary-v2": 14
+        }
+      }
+    },
+    {
+      "canary_weight_percent": 10,
+      "metrics": {
+        "requests": 300,
+        "successes": 289,
+        "failures": 11,
+        "error_rate_percent": 3.67,
+        "average_latency_ms": 1.48,
+        "p95_latency_ms": 1.82,
+        "versions": {
+          "canary-v2": 33,
+          "stable-v1": 267
+        }
+      }
+    }
+  ],
+  "rollback_evaluation": {
+    "metrics": {
+      "requests": 500,
+      "successes": 432,
+      "failures": 68,
+      "error_rate_percent": 13.6,
+      "average_latency_ms": 1.65,
+      "p95_latency_ms": 1.93,
+      "versions": {
+        "canary-v2": 244,
+        "stable-v1": 256
+      }
+    },
+    "threshold_error_rate_percent": 5.0,
+    "decision": "ROLLBACK"
+  },
+  "final_canary_weight_percent": 0.0,
+  "rollback_applied": true,
+  "result": "PASS"
+}

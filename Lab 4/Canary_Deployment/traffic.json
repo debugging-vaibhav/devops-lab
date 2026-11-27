@@ -1,0 +1,1 @@
+{"stable": "http://127.0.0.1:8001", "canary": "http://127.0.0.1:8002", "canary_weight": 0.0}

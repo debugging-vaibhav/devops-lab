@@ -1,0 +1,6 @@
+{
+  "application": "demo-store",
+  "replicas": 3,
+  "image": "demo-store:2.0",
+  "port": 8080
+}

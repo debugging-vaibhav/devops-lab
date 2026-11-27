@@ -1,0 +1,3 @@
+revision=94a5ab6 action=APPLY changes={"application": {"from": null, "to": "demo-store"}, "image": {"from": null, "to": "demo-store:2.0"}, "port": {"from": null, "to": 8080}, "replicas": {"from": null, "to": 3}}
+revision=94a5ab6 action=APPLY changes={"image": {"from": "demo-store:manual-hotfix", "to": "demo-store:2.0"}, "replicas": {"from": 1, "to": 3}}
+revision=94a5ab6 action=NOOP state=IN_SYNC

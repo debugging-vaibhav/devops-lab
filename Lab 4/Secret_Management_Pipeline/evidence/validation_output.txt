@@ -1,0 +1,27 @@
+$ export PAYMENT_API_TOKEN='TEST_TOKEN_123' DATABASE_PASSWORD='TEST_DB_456'; python -m pipeline.check_secrets
+Secret validation passed. Values were not displayed.
+[exit=0]
+
+$ export PAYMENT_API_TOKEN='TEST_TOKEN_123' DATABASE_PASSWORD='TEST_DB_456'; python -m pipeline.deploy
+{"deployment": "simulated", "application": "secure-demo", "status": "ready", "payment_client_configured": true, "database_configured": true}
+[exit=0]
+
+$ unset PAYMENT_API_TOKEN DATABASE_PASSWORD; python -m pipeline.check_secrets
+Secret validation failed. Missing variable names: PAYMENT_API_TOKEN, DATABASE_PASSWORD
+[exit=1]
+
+$ python -m unittest discover -s tests -v
+test_application_does_not_print_secret_values (test_secrets.SecretHandlingTests.test_application_does_not_print_secret_values) ... ok
+test_missing_secret_fails_closed (test_secrets.SecretHandlingTests.test_missing_secret_fails_closed) ... ok
+test_pipeline_fails_when_secret_missing (test_secrets.SecretHandlingTests.test_pipeline_fails_when_secret_missing) ... ok
+test_pipeline_validation_does_not_print_values (test_secrets.SecretHandlingTests.test_pipeline_validation_does_not_print_values) ... ok
+test_required_secret_retrieved_from_environment (test_secrets.SecretHandlingTests.test_required_secret_retrieved_from_environment) ... ok
+test_unknown_secret_name_rejected (test_secrets.SecretHandlingTests.test_unknown_secret_name_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.010s
+
+OK
+[exit=0]
+
+Leak check: PASS - dummy values TEST_TOKEN_123 / TEST_DB_456 absent from all captured output

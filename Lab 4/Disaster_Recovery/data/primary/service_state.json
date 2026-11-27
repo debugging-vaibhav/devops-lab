@@ -1,0 +1,16 @@
+{
+  "service": "demo-inventory",
+  "records": [
+    {
+      "id": 1,
+      "item": "Router",
+      "quantity": 12
+    },
+    {
+      "id": 2,
+      "item": "Switch",
+      "quantity": 8
+    }
+  ],
+  "updated_at": "2026-11-25T06:40:00Z"
+}

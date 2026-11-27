@@ -1,0 +1,44 @@
+$ python dr_manager.py init
+Initialized primary and standby data.
+[exit=0]
+
+$ python dr_manager.py status
+Active target: primary
+Primary available: True
+Standby populated: True
+Latest backup: none
+[exit=0]
+
+$ python dr_manager.py backup
+Backup created: backups/primary_20261125_143841.tar.gz
+SHA-256: 39b471adbaf0ded7f379b1ac685b82247e9fe8e56d4da710a10d0a6297f0a220
+[exit=0]
+
+$ python dr_manager.py simulate-loss
+Simulated outage: primary is unavailable (data preserved in lost_primary).
+[exit=0]
+
+$ python dr_manager.py status
+Active target: primary
+Primary available: False
+Standby populated: True
+Latest backup: primary_20261125_143841.tar.gz
+[exit=0]
+
+$ python dr_manager.py restore
+Restored from: primary_20261125_143841.tar.gz
+SHA-256 verified: 39b471adbaf0ded7f379b1ac685b82247e9fe8e56d4da710a10d0a6297f0a220
+Primary data is available.
+[exit=0]
+
+$ python dr_manager.py failover
+Failover complete. Active target: standby
+[exit=0]
+
+$ python dr_manager.py status
+Active target: standby
+Primary available: True
+Standby populated: True
+Latest backup: primary_20261125_143841.tar.gz
+[exit=0]
+

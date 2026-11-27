@@ -1,0 +1,13 @@
+$ python -m unittest discover -s tests -v
+test_below_threshold_continues (test_rollout.CanaryTests.test_below_threshold_continues) ... ok
+test_invalid_weight_rejected (test_rollout.CanaryTests.test_invalid_weight_rejected) ... ok
+test_threshold_triggers_rollback (test_rollout.CanaryTests.test_threshold_triggers_rollback) ... ok
+test_weight_updates_config (test_rollout.CanaryTests.test_weight_updates_config) ... Canary traffic set to 10%
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK
+[exit=0]
+

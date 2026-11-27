@@ -1,0 +1,28 @@
+{
+  "initial_response": {
+    "environment": "blue",
+    "version": "1.0",
+    "status": "healthy"
+  },
+  "concurrent_workers": 12,
+  "switches": [
+    "blue -> green",
+    "green -> blue",
+    "blue -> green",
+    "green -> blue",
+    "blue -> green"
+  ],
+  "traffic_switches": 5,
+  "requests_sent": 2145,
+  "failed_requests": 0,
+  "responses_by_environment": {
+    "blue": 1058,
+    "green": 1087
+  },
+  "final_response": {
+    "environment": "green",
+    "version": "2.0",
+    "status": "healthy"
+  },
+  "result": "PASS"
+}

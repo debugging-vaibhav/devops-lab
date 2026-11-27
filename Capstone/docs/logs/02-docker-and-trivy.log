@@ -1,0 +1,97 @@
+$ docker build --network host --progress=plain --build-arg APP_VERSION=1.0.0 -t cloudledger-app:1.0.0 . 2>&1 | tail -n 12
+#11 DONE 0.1s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 0.4s done
+#12 exporting manifest sha256:8e2d42323b8e84769416b4ff101958274772db689ab6b5bd7bf9db7c1d4fab11 done
+#12 exporting config sha256:470b8610c4372354fedc9abecd54e68c4b08ecbd2c6b2e9470f04e66c073382f done
+#12 exporting attestation manifest sha256:756eac4a05e14d68750951ffc4fc18c08fd7f326436f6d73a0a6255e4db0403f done
+#12 exporting manifest list sha256:9de3615cd0656a9be75af135e5ba6a6161e581c346c9a79fd273ae1e753c4f17 done
+#12 naming to docker.io/library/cloudledger-app:1.0.0 done
+#12 unpacking to docker.io/library/cloudledger-app:1.0.0 0.1s done
+#12 DONE 0.5s
+
+$ docker build --network host --progress=plain --build-arg APP_VERSION=1.1.0 -t cloudledger-app:1.1.0 . 2>&1 | tail -n 6
+#12 exporting config sha256:c772e8a39154e79f24b5f162f2d6626fdc6338e0e3d6da3c4207466a93a507f1 done
+#12 exporting attestation manifest sha256:fc6755e1fae8306b925a7d8081985f3f7dbedc7f417156145564c2c336039e75 done
+#12 exporting manifest list sha256:5dbad080019e2fad55dc3607542ba8383233b94329da3f1fdefbad597ac6f3b5 done
+#12 naming to docker.io/library/cloudledger-app:1.1.0 done
+#12 unpacking to docker.io/library/cloudledger-app:1.1.0 0.1s done
+#12 DONE 0.5s
+
+$ docker images cloudledger-app
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+cloudledger-app:1.0.0   9de3615cd065        185MB           45MB        
+cloudledger-app:1.1.0   5dbad080019e        185MB           45MB        
+
+$ docker run --rm cloudledger-app:1.1.0 id
+uid=10001(appuser) gid=10001(appgroup) groups=10001(appgroup)
+
+$ trivy config --quiet --severity HIGH,CRITICAL k8s/
+
+deployment-canary.yaml (kubernetes)
+===================================
+Tests: 24 (SUCCESSES: 23, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AVD-KSV-0014 (HIGH): Container 'cloudledger' of Deployment 'cloudledger-canary' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv014
+────────────────────────────────────────
+ deployment-canary.yaml:29-64
+────────────────────────────────────────
+  29 ┌         - name: cloudledger
+  30 │           image: cloudledger-app:1.1.0
+  31 │           imagePullPolicy: IfNotPresent
+  32 │           ports:
+  33 │             - containerPort: 5000
+  34 │           envFrom:
+  35 │             - configMapRef:
+  36 │                 name: cloudledger-config
+  37 └             - secretRef:
+  ..   
+────────────────────────────────────────
+
+deployment-stable.yaml (kubernetes)
+===================================
+Tests: 24 (SUCCESSES: 23, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AVD-KSV-0014 (HIGH): Container 'cloudledger' of Deployment 'cloudledger-stable' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv014
+────────────────────────────────────────
+ deployment-stable.yaml:29-64
+────────────────────────────────────────
+  29 ┌         - name: cloudledger
+  30 │           image: cloudledger-app:1.0.0
+  31 │           imagePullPolicy: IfNotPresent
+  32 │           ports:
+  33 │             - containerPort: 5000
+  34 │           envFrom:
+  35 │             - configMapRef:
+  36 │                 name: cloudledger-config
+  37 └             - secretRef:
+  ..   
+────────────────────────────────────────
+
+$ trivy image --quiet --severity HIGH,CRITICAL --ignore-unfixed cloudledger-app:1.1.0 && echo '>>> TRIVY_SCAN_COMPLETED image=cloudledger-app:1.1.0 non_root_user=appuser'
+
+cloudledger-app:1.1.0 (debian 13.8)
+===================================
+Total: 1 (HIGH: 1, CRITICAL: 0)
+
+┌──────────┬─────────────────┬──────────┬────────┬───────────────────┬──────────────────────┬──────────────────────────────────────────────────────────┐
+│ Library  │  Vulnerability  │ Severity │ Status │ Installed Version │    Fixed Version     │                          Title                           │
+├──────────┼─────────────────┼──────────┼────────┼───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────┤
+│ libzstd1 │ CVE-2026-124851 │ HIGH     │ fixed  │ 1.5.7+dfsg-1      │ 1.5.7+dfsg-1+deb13u1 │ zstd: Zstandard Information Disclosure via Uninitialized │
+│          │                 │          │        │                   │                      │ Buffer                                                   │
+│          │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124851              │
+└──────────┴─────────────────┴──────────┴────────┴───────────────────┴──────────────────────┴──────────────────────────────────────────────────────────┘
+>>> TRIVY_SCAN_COMPLETED image=cloudledger-app:1.1.0 non_root_user=appuser
+

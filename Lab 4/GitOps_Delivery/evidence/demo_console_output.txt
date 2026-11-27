@@ -1,0 +1,29 @@
+$ python -m gitops.demo
+{
+  "initial_reconciliation": "revision=94a5ab6 action=APPLY changes={\"application\": {\"from\": null, \"to\": \"demo-store\"}, \"image\": {\"from\": null, \"to\": \"demo-store:2.0\"}, \"port\": {\"from\": null, \"to\": 8080}, \"replicas\": {\"from\": null, \"to\": 3}}",
+  "initial_state": {
+    "application": "demo-store",
+    "replicas": 3,
+    "image": "demo-store:2.0",
+    "port": 8080
+  },
+  "manual_drift": {
+    "application": "demo-store",
+    "replicas": 1,
+    "image": "demo-store:manual-hotfix",
+    "port": 8080
+  },
+  "reconciliation_after_drift": "revision=94a5ab6 action=APPLY changes={\"image\": {\"from\": \"demo-store:manual-hotfix\", \"to\": \"demo-store:2.0\"}, \"replicas\": {\"from\": 1, \"to\": 3}}",
+  "repaired_state": {
+    "application": "demo-store",
+    "replicas": 3,
+    "image": "demo-store:2.0",
+    "port": 8080
+  },
+  "second_reconciliation": "revision=94a5ab6 action=NOOP state=IN_SYNC",
+  "drift_corrected": true,
+  "idempotent_when_in_sync": true,
+  "result": "PASS"
+}
+[exit=0]
+

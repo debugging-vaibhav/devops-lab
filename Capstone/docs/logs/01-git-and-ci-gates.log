@@ -1,0 +1,65 @@
+$ git log --oneline --graph -n 10
+* 4a333f1 docs(readme): add end-to-end architecture and execution guide for CloudLedger capstone
+* f48542a ops(canary): add progressive canary rollout controller with SLO-gated auto-rollback
+* 8babf8f ops(gitops,dr): add GitOps drift reconciler and SHA-256 verified SQLite DR backup/failover scripts
+* 7a8eea6 sec(vault): add least-privilege Vault KV v2 HCL policy and Kubernetes secret sync script
+* bd236b9 obs(monitoring,logging): configure Prometheus scraping, SLO alerts, Grafana dashboard, and Logstash pipeline
+* 208cc74 k8s(manifests): add namespace, deployments (stable/canary), services, HPA, and NetworkPolicy
+* 060fc5b infra(iac): add Terraform IaC definitions and idempotent Ansible provisioning playbook
+* 5b43203 ci(pipeline): add hardened non-root Dockerfile, Compose stack, Jenkinsfile, and GitHub Actions
+* 3c1e217 feat(app): implement CloudLedger microservice with Prometheus metrics, JSON logging, and pytest gates
+
+$ # Gate demo: inject a deliberate /health regression to verify the CI gate blocks deployment
+
+$ sed -i 's/"status": "UP"/"status": "DEGRADED"/' app/app.py && git diff --stat
+ app/app.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ PYTHONPATH=. .venv/bin/pytest tests/test_unit.py -q -p no:cacheprovider; rc=$?; echo ">>> CI_UNIT_GATE_EXIT=$rc"; [ $rc -ne 0 ] && echo '>>> DEPLOYMENT BLOCKED BY AUTOMATED TEST GATE'; exit $rc
+F.....                                                                   [100%]
+=================================== FAILURES ===================================
+____________________________ test_health_returns_up ____________________________
+
+client = <FlaskClient <Flask 'app.app'>>
+
+    def test_health_returns_up(client):
+        r = client.get("/health")
+        assert r.status_code == 200
+>       assert r.get_json()["status"] == "UP"
+E       AssertionError: assert 'DEGRADED' == 'UP'
+E         
+E         - UP
+E         + DEGRADED
+
+tests/test_unit.py:26: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-27T15:39:23.951894+00:00", "level": "INFO", "service": "cloudledger", "version": "1.0.0", "slot": "stable", "method": "GET", "path": "/health", "status": 200, "latency_ms": 0.19, "trace_id": "47bb653be03c"}
+=========================== short test summary info ============================
+FAILED tests/test_unit.py::test_health_returns_up - AssertionError: assert 'D...
+1 failed, 5 passed in 0.39s
+>>> CI_UNIT_GATE_EXIT=1
+>>> DEPLOYMENT BLOCKED BY AUTOMATED TEST GATE
+(exit code 1)
+
+$ git checkout -- app/app.py && git status --short && echo 'regression reverted'
+?? docs/
+regression reverted
+
+$ PYTHONPATH=. .venv/bin/pytest tests/ -v -p no:cacheprovider --junitxml=docs/logs/junit.xml && echo '>>> ALL_CI_GATES_PASSED -> ARTIFACT docs/logs/junit.xml GENERATED'
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /home/vaibhav/devops-capstone/.venv/bin/python3
+rootdir: /home/vaibhav/devops-capstone
+collecting ... collected 7 items
+
+tests/test_integration.py::test_sqlite_online_backup_and_restore_integrity PASSED [ 14%]
+tests/test_unit.py::test_health_returns_up PASSED                        [ 28%]
+tests/test_unit.py::test_ready_probe PASSED                              [ 42%]
+tests/test_unit.py::test_index_has_secret_fingerprint_not_plaintext PASSED [ 57%]
+tests/test_unit.py::test_create_and_list_transactions PASSED             [ 71%]
+tests/test_unit.py::test_validation_rejects_bad_payload PASSED           [ 85%]
+tests/test_unit.py::test_prometheus_metrics_exposed PASSED               [100%]
+
+---- generated xml file: /home/vaibhav/devops-capstone/docs/logs/junit.xml -----
+============================== 7 passed in 0.40s ===============================
+>>> ALL_CI_GATES_PASSED -> ARTIFACT docs/logs/junit.xml GENERATED
+

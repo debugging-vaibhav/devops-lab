@@ -1,0 +1,74 @@
+# ========================================================
+# DevOps Lab 2 - Kubernetes Deployment Manifest
+# Candidate: Vaibhav Bhardwaj | Roll No: 2301730192 | krmu.vaibhav192@gmail.com
+# ========================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app-deployment
+  labels:
+    app: web-app
+    tier: frontend
+    maintainer: debugging-vaibhav
+  annotations:
+    candidate.name: "Vaibhav Bhardwaj"
+    candidate.roll: "2301730192"
+    candidate.email: "krmu.vaibhav192@gmail.com"
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: web-app
+  template:
+    metadata:
+      labels:
+        app: web-app
+        version: v1
+        author: debugging-vaibhav
+    spec:
+      containers:
+      - name: web-app
+        image: debuggingvaibhav/devops-microservice:1.0.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000
+          name: http
+        env:
+        - name: APP_VERSION
+          value: "1.0.0"
+        - name: STUDENT_NAME
+          value: "Vaibhav Bhardwaj"
+        - name: STUDENT_ROLL
+          value: "2301730192"
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: ENVIRONMENT
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "250m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 3

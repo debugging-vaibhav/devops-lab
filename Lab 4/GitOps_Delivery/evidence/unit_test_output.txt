@@ -1,0 +1,17 @@
+$ git log --oneline
+94a5ab6 Add declarative manifest and GitOps reconciliation controller
+[exit=0]
+
+$ python -m unittest discover -s tests -v
+test_reconcile_applies_git_desired_state (test_controller.ReconcileTests.test_reconcile_applies_git_desired_state) ... revision=abc123 action=APPLY changes={"application": {"from": null, "to": "demo"}, "image": {"from": null, "to": "demo:1"}, "replicas": {"from": null, "to": 3}}
+revision=abc123 action=NOOP state=IN_SYNC
+ok
+test_reconcile_repairs_drift (test_controller.ReconcileTests.test_reconcile_repairs_drift) ... revision=abc123 action=APPLY changes={"image": {"from": "manual", "to": "demo:2"}, "replicas": {"from": 1, "to": 3}}
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.003s
+
+OK
+[exit=0]
+
